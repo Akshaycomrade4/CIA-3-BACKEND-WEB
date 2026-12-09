@@ -1,0 +1,19 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+
+# Python & Local DB
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+instance/
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/

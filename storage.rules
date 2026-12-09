@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{userId}/{resourceType}/{fileName} {
+      allow read: if request.auth != null
+        && (
+          request.auth.uid == userId ||
+          ('role' in request.auth.token && request.auth.token.role in ['doctor', 'admin'])
+        );
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && resourceType in ['prescriptions', 'documents']
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/(jpeg|png|webp)') ||
+          request.resource.contentType == 'application/pdf'
+        );
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
